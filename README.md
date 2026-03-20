@@ -5,8 +5,8 @@ Déploiement d'une application e-commerce OSCommerce v4 sur une architecture dis
 
 ## Équipe
 - **Moussa SOW** — M1 (10.63.180.220) — Serveur Principal
-- **Babacar** — M2 (10.63.180.43) — Serveur BDD
-- **Aicha** — M3 (10.63.180.222) — Serveur BDD
+- **Babacar Niang** — M2 (10.63.180.43) — Serveur BDD
+- **Aicha Savané** — M3 (10.63.180.222) — Serveur BDD
 
 ## Stack Technique
 - OSCommerce v4.14
