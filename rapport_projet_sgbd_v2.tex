@@ -1,0 +1,715 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{colortbl}
+
+\geometry{
+  top=2.5cm,
+  bottom=2.5cm,
+  left=3cm,
+  right=2.5cm
+}
+
+% Colors
+\definecolor{primary}{RGB}{41, 128, 185}
+\definecolor{secondary}{RGB}{52, 73, 94}
+\definecolor{success}{RGB}{39, 174, 96}
+\definecolor{codebg}{RGB}{245, 245, 245}
+\definecolor{codeframe}{RGB}{200, 200, 200}
+
+% Header/Footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textcolor{primary}{\small \textbf{École Supérieure Polytechnique de Dakar}}}
+\fancyhead[R]{\textcolor{secondary}{\small Projet SGBD — 2025/2026}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Title formatting
+\titleformat{\chapter}[block]
+  {\normalfont\huge\bfseries\color{primary}}
+  {\thechapter.}{1em}{}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{secondary}}
+  {\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{secondary}}
+  {\thesubsection}{1em}{}
+
+% Code listing style
+\lstdefinestyle{bash}{
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  keywordstyle=\color{primary}\bfseries,
+  commentstyle=\color{gray},
+  stringstyle=\color{success},
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=5pt,
+  tabsize=2
+}
+
+\lstdefinestyle{sql}{
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  keywordstyle=\color{primary}\bfseries,
+  morekeywords={CREATE,DATABASE,USER,GRANT,FLUSH,PRIVILEGES,SHOW,MASTER,STATUS,REPLICA,CHANGE,REPLICATION,SOURCE,TO,START,STOP,ALTER,IDENTIFIED,WITH,BY,ON,ALL,SLAVE,USE,SELECT,INSERT,INTO,VALUES,LOAD,SAVE,RUNTIME,DISK},
+  commentstyle=\color{gray},
+  stringstyle=\color{success},
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=5pt
+}
+
+\lstdefinestyle{ini}{
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  commentstyle=\color{gray}\itshape,
+  showstringspaces=false
+}
+
+% Boxes
+\tcbuselibrary{skins,breakable}
+\newtcolorbox{infobox}[1][]{
+  colback=blue!5!white,
+  colframe=primary,
+  fonttitle=\bfseries,
+  title=#1,
+  breakable
+}
+\newtcolorbox{successbox}[1][]{
+  colback=green!5!white,
+  colframe=success,
+  fonttitle=\bfseries,
+  title=#1,
+  breakable
+}
+
+% Image placeholder command
+\newcommand{\imagebox}[2]{%
+  \begin{figure}[H]
+    \centering
+    \begin{tcolorbox}[
+      colback=gray!8!white,
+      colframe=gray!50!white,
+      width=0.92\textwidth,
+      halign=center,
+      valign=center,
+      height=6cm,
+      fontupper=\color{gray!70!black}
+    ]
+      \centering
+      \vfill
+      {\Large \texttt{[IMAGE]}}\\[0.4cm]
+      {\large \textbf{#1}}
+      \vfill
+    \end{tcolorbox}
+    \caption{#2}
+  \end{figure}%
+}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  urlcolor=primary,
+  citecolor=primary
+}
+
+\begin{document}
+
+%% ============================================================
+%%  PAGE DE GARDE
+%% ============================================================
+\begin{titlepage}
+  \centering
+
+  %% --- Logo/Image école en haut ---
+  \begin{tcolorbox}[
+    colback=gray!8!white,
+    colframe=gray!40!white,
+    width=0.5\textwidth,
+    halign=center,
+    height=3cm,
+    valign=center,
+    fontupper=\color{gray!60!black}\small
+  ]
+    \centering
+    \texttt{[Logo École Supérieure de Dakar]}
+  \end{tcolorbox}
+
+  \vspace{0.4cm}
+  {\Large\bfseries\color{secondary} École Supérieure de Dakar}\\[0.1cm]
+  {\large\color{gray} École Supérieure Polytechnique}
+
+  \vspace{0.5cm}
+  {\color{primary}\rule{\linewidth}{2pt}}
+  \vspace{0.4cm}
+
+  {\Huge\bfseries\color{secondary}
+    Projet Système de Gestion\\[0.3cm]
+    de Bases de Données}
+
+  \vspace{0.4cm}
+  {\color{primary}\rule{\linewidth}{2pt}}
+  \vspace{0.5cm}
+
+  {\LARGE\bfseries\color{primary}
+    Déploiement d'une Application E-commerce\\
+    sur Architecture Distribuée}
+
+  \vspace{0.3cm}
+  {\large OSCommerce v4 — ProxySQL — Réplication MySQL Master-Master}
+
+  \vspace{1.2cm}
+
+  \begin{tcolorbox}[colback=primary!10!white, colframe=primary, width=0.85\textwidth]
+    \centering
+    \textbf{Équipe Projet}\\[0.4cm]
+    \begin{tabular}{ll}
+      \textbf{Moussa SOW} & Machine M1 — Serveur Principal (Apache + MySQL)\\
+      \textbf{Babacar}    & Machine M2 — Serveur de Réplication \\
+      \textbf{Aicha}      & Machine M3 — Serveur de Réplication \\
+    \end{tabular}
+  \end{tcolorbox}
+
+  \vspace{1cm}
+
+  \begin{tabular}{ll}
+    \textbf{Matière}     & : Systèmes de Gestion de Bases de Données (SGBD) \\
+    \textbf{Encadreur}   & : Dr Ahmath Mbacké \\
+    \textbf{Deadline}    & : 22 Mars 2026 \\
+    \textbf{Réseau VPN}  & : ZeroTier — ID \texttt{2873fd00f2799ce3} \\
+  \end{tabular}
+
+  \vfill
+  {\color{primary}\rule{\linewidth}{1pt}}
+  {\small Année Académique 2025--2026}
+\end{titlepage}
+
+%% ============================================================
+%%  TABLE DES MATIÈRES
+%% ============================================================
+\tableofcontents
+\newpage
+
+%% ============================================================
+%%  CHAPITRE 1 — INTRODUCTION
+%% ============================================================
+\chapter{Introduction}
+
+\section{Contexte du Projet}
+
+Ce projet a pour objectif de déployer une application e-commerce \textbf{OSCommerce v4} sur une architecture distribuée composée de trois machines interconnectées via le réseau virtuel \textbf{ZeroTier}, sous la supervision de \textbf{Dr Ahmath Mbacké}.
+
+L'architecture mise en place repose sur trois composants principaux :
+\begin{itemize}
+  \item \textbf{OSCommerce} : Application web e-commerce tournant sur Apache + PHP (machine M1)
+  \item \textbf{MySQL} : Système de gestion de bases de données installé sur chaque machine
+  \item \textbf{Réplication Master-Master} : Synchronisation bidirectionnelle des données entre M1, M2 et M3
+\end{itemize}
+
+\section{Objectifs}
+\begin{itemize}
+  \item Mettre en place une infrastructure distribuée avec trois machines interconnectées
+  \item Configurer la réplication MySQL Master-Master entre M1, M2 et M3
+  \item Déployer OSCommerce sur la machine principale (M1)
+  \item Démontrer la haute disponibilité et la résilience de l'architecture
+  \item Configurer ProxySQL comme load balancer et routeur de requêtes SQL
+\end{itemize}
+
+\section{Architecture Globale}
+
+\begin{center}
+\begin{tikzpicture}[
+  box/.style={rectangle, rounded corners, draw=primary, fill=primary!10,
+              text width=3.5cm, align=center, minimum height=1.2cm, font=\small\bfseries},
+  db/.style={cylinder, draw=success, fill=success!10, shape border rotate=90,
+             text width=2.3cm, align=center, minimum height=1.5cm,
+             minimum width=2cm, font=\small\bfseries},
+  arrow/.style={->, thick, color=secondary}
+]
+\node[box] (osc)   at (5, 8)   {OSCommerce v4\\Apache + PHP\\M1: 10.63.180.220};
+\node[box, fill=orange!10, draw=orange] (proxy) at (5, 5.5) {ProxySQL\\Load Balancer};
+\node[db]  (m1)    at (1, 2.5) {M1 MySQL\\10.63.180.220};
+\node[db]  (m2)    at (5, 2.5) {M2 MySQL\\10.63.180.43};
+\node[db]  (m3)    at (9, 2.5) {M3 MySQL\\10.63.180.222};
+\draw[arrow] (osc)   -- (proxy);
+\draw[arrow] (proxy) -- (m1);
+\draw[arrow] (proxy) -- (m2);
+\draw[arrow] (proxy) -- (m3);
+\draw[<->, thick, color=success, dashed] (m1) -- (m2) node[midway,below,font=\tiny]{réplication};
+\draw[<->, thick, color=success, dashed] (m2) -- (m3) node[midway,below,font=\tiny]{réplication};
+\draw[<->, thick, color=success, dashed, bend right=30] (m1) to
+      node[midway,below,font=\tiny]{réplication} (m3);
+\end{tikzpicture}
+\end{center}
+
+%% ============================================================
+%%  CHAPITRE 2 — CONFIGURATION INFRASTRUCTURE & RÉSEAU
+%% ============================================================
+\chapter{Configuration Infrastructure \& Réseau}
+
+\section{Mise en Place de ZeroTier}
+
+ZeroTier est un réseau virtuel privé (VPN) qui permet aux trois machines de communiquer comme si elles étaient sur le même réseau local, indépendamment de leur localisation physique.
+
+\begin{center}
+\begin{tabular}{|l|l|l|l|}
+  \hline
+  \rowcolor{primary!20}
+  \textbf{Machine} & \textbf{Propriétaire} & \textbf{IP ZeroTier} & \textbf{Rôle} \\
+  \hline
+  M1 & Moussa SOW & \texttt{10.63.180.220} & Serveur Principal \\
+  M2 & Babacar    & \texttt{10.63.180.43}  & Serveur BDD \\
+  M3 & Aicha      & \texttt{10.63.180.222} & Serveur BDD \\
+  \hline
+\end{tabular}
+\end{center}
+
+\vspace{0.5cm}
+
+\imagebox{misess en place de zerotier.png}{Tableau de bord ZeroTier — Les trois machines sont connectées et autorisées sur le même réseau privé virtuel (Network ID : \texttt{2873fd00f2799ce3})}
+
+\section{Serveur Web Apache}
+
+Apache HTTP Server a été installé sur la machine M1 pour héberger l'application OSCommerce. La capture ci-dessous confirme qu'Apache est opérationnel et prêt à servir les pages PHP.
+
+\begin{lstlisting}[style=bash, caption=Installation Apache + PHP sur M1]
+sudo apt update && sudo apt upgrade -y
+sudo apt install apache2 -y
+sudo apt install php libapache2-mod-php php-mysql \
+  php-curl php-gd php-zip php-mbstring php-xml -y
+sudo systemctl enable apache2
+sudo systemctl start apache2
+\end{lstlisting}
+
+\imagebox{Configuration Apache pour OS commerce.png}{Page par défaut Apache2 Ubuntu — Confirmation que le serveur web est actif et accessible depuis le réseau ZeroTier}
+
+\section{Configuration du bind-address MySQL}
+
+Par défaut, MySQL n'écoute que sur \texttt{127.0.0.1} (localhost). Pour permettre aux machines M2 et M3 de se connecter, il faut configurer MySQL pour écouter sur toutes les interfaces réseau.
+
+\imagebox{configuration bind adress sur 0000.jpeg}{Fichier \texttt{mysqld.cnf} avec \texttt{bind-address = 0.0.0.0} — MySQL écoute sur toutes les interfaces, permettant la communication entre M1, M2 et M3}
+
+%% ============================================================
+%%  CHAPITRE 3 — CONFIGURATION DU CLUSTER MYSQL
+%% ============================================================
+\chapter{Configuration du Cluster MySQL}
+
+\section{Configuration des Fichiers mysqld.cnf}
+
+Chaque machine dispose d'un fichier de configuration MySQL unique. Le paramètre crucial est le \texttt{server-id} qui doit être unique sur chaque machine.
+
+\begin{lstlisting}[style=ini, caption=Configuration MySQL M1 (server-id=1)]
+[mysqld]
+user                       = mysql
+bind-address               = 0.0.0.0
+mysqlx-bind-address        = 0.0.0.0
+key_buffer_size            = 16M
+myisam-recover-options     = BACKUP
+log_error                  = /var/log/mysql/error.log
+server-id                  = 1
+log_bin                    = /var/log/mysql/mysql-bin.log
+binlog_expire_logs_seconds = 2592000
+max_binlog_size            = 100M
+binlog_do_db               = oscommerce
+\end{lstlisting}
+
+\imagebox{Modification du fichier mysqld.cnf.jpeg}{Modification du fichier \texttt{mysqld.cnf} — Configuration du \texttt{server-id}, activation des binary logs et ouverture du port 3306 sur toutes les interfaces}
+
+\section{Création des Utilisateurs MySQL}
+
+\begin{lstlisting}[style=sql, caption=Commandes SQL — Création des utilisateurs]
+-- Base de données principale
+CREATE DATABASE oscommerce;
+
+-- Utilisateur pour OSCommerce
+CREATE USER 'oscommerce'@'%'
+  IDENTIFIED WITH mysql_native_password BY 'passer123';
+GRANT ALL PRIVILEGES ON oscommerce.* TO 'oscommerce'@'%';
+
+-- Utilisateur de réplication
+CREATE USER 'replicator'@'%'
+  IDENTIFIED WITH mysql_native_password BY 'passer123';
+GRANT REPLICATION SLAVE ON *.* TO 'replicator'@'%';
+
+FLUSH PRIVILEGES;
+\end{lstlisting}
+
+\section{État du Master — Machine M2 (Babacar)}
+
+La commande \texttt{SHOW MASTER STATUS} confirme que la machine de Babacar génère correctement les \textit{binary logs} nécessaires à la réplication.
+
+\imagebox{show status du master.jpeg}{Résultat de \texttt{SHOW MASTER STATUS} sur M2 (Babacar) — Le fichier \texttt{mysql-bin.000005} et la position \texttt{1432} sont les informations utilisées par M1 et M3 pour se synchroniser}
+
+\section{Configuration de la Réplication}
+
+\subsection{Réplication vers M2 (Babacar) depuis M1}
+
+\begin{lstlisting}[style=sql, caption=M1 se réplique depuis M2]
+CHANGE REPLICATION SOURCE TO
+  SOURCE_HOST='10.63.180.43',
+  SOURCE_USER='replicator',
+  SOURCE_PASSWORD='passer123',
+  SOURCE_PORT=3306,
+  SOURCE_LOG_FILE='mysql-bin.000009',
+  SOURCE_LOG_POS=1944125,
+  GET_SOURCE_PUBLIC_KEY=1;
+START REPLICA;
+\end{lstlisting}
+
+\subsection{Réplication vers M1 depuis M2 (Babacar)}
+
+\begin{lstlisting}[style=sql, caption=M2 se réplique depuis M1]
+CHANGE REPLICATION SOURCE TO
+  SOURCE_HOST='10.63.180.220',
+  SOURCE_USER='replicator',
+  SOURCE_PASSWORD='passer123',
+  SOURCE_PORT=3306,
+  SOURCE_LOG_FILE='mysql-bin.000001',
+  SOURCE_LOG_POS=1576,
+  GET_SOURCE_PUBLIC_KEY=1;
+START REPLICA;
+\end{lstlisting}
+
+\section{État de la Réplication sur M3 (Aicha)}
+
+\imagebox{config replica de M3.jpeg}{Configuration de la réplication sur M3 (Aicha) — Paramétrage de la connexion vers M1 avec \texttt{CHANGE REPLICATION SOURCE TO}}
+
+\imagebox{succes replica 2vers 3.jpeg}{Succès de la réplication sur M3 — \texttt{Replica\_IO\_Running: Yes} et \texttt{Replica\_SQL\_Running: Yes} confirment que le flux de données arrive bien chez Aicha}
+
+\vspace{0.5cm}
+
+\begin{center}
+\begin{tabular}{|l|l|l|}
+  \hline
+  \rowcolor{primary!20}
+  \textbf{Source} & \textbf{Destination} & \textbf{Statut} \\
+  \hline
+  M1 (Moussa) & M2 (Babacar) & \textcolor{success}{\textbf{Actif ✓}} \\
+  M1 (Moussa) & M3 (Aicha)   & \textcolor{success}{\textbf{Actif ✓}} \\
+  M2 (Babacar)& M1 (Moussa)  & \textcolor{success}{\textbf{Actif ✓}} \\
+  M3 (Aicha)  & M1 (Moussa)  & \textcolor{success}{\textbf{Actif ✓}} \\
+  \hline
+\end{tabular}
+\end{center}
+
+%% ============================================================
+%%  CHAPITRE 4 — INSTALLATION OSCOMMERCE
+%% ============================================================
+\chapter{Installation Applicative — OSCommerce v4}
+
+\section{Téléchargement et Déploiement}
+
+\begin{lstlisting}[style=bash, caption=Installation OSCommerce sur M1]
+cd /var/www/html
+sudo wget https://github.com/osCommerce/oscommerce2/archive/\
+  refs/heads/master.zip
+sudo apt install unzip -y
+sudo unzip master.zip
+sudo mv oscommerce2-master oscommerce
+sudo chown -R www-data:www-data /var/www/html/oscommerce
+sudo chmod -R 755 /var/www/html/oscommerce
+\end{lstlisting}
+
+\section{Processus d'Installation via l'Interface Web}
+
+L'installation d'OSCommerce se fait en plusieurs étapes via l'interface web accessible à \texttt{http://10.63.180.220/install/index.php}.
+
+\imagebox{installoscommercetape1.png}{Étape 1 — Page d'accueil de l'installation OSCommerce v4.14 : vérification des pré-requis serveur (PHP 8.3.6, PDO MySQL, cURL, Zip — tous validés)}
+
+\imagebox{installoscommercetape2.png}{Étape 2 — Licence et vérification pré-installation : tous les composants nécessaires sont présents}
+
+\imagebox{installoscommercetape3.png}{Étape 3 — Configuration de l'accès à la base de données : connexion vers M2 (Babacar) à \texttt{10.63.180.43} avec l'utilisateur \texttt{oscommerce}}
+
+\imagebox{installoscommercetape4.png}{Étape 4 — Configuration du magasin : informations de la boutique SoweeCorp, adresse à Rufisque, Dakar, Sénégal}
+
+\section{Gestion des Droits et Permissions}
+
+\imagebox{installationOScommercedonnedroitetc.png}{Configuration des permissions \texttt{chown} et \texttt{chmod} — Attribution des droits à \texttt{www-data} pour permettre à Apache de lire et écrire les fichiers OSCommerce}
+
+\section{Paramètres de Connexion à la Base de Données}
+
+\begin{center}
+\begin{tabular}{|l|l|}
+  \hline
+  \rowcolor{primary!20}
+  \textbf{Paramètre} & \textbf{Valeur} \\
+  \hline
+  Database Host     & \texttt{10.63.180.43} (Machine Babacar) \\
+  Database Name     & \texttt{oscommerce} \\
+  Database Username & \texttt{oscommerce} \\
+  Database Password & \texttt{passer123} \\
+  \hline
+\end{tabular}
+\end{center}
+
+\begin{infobox}[Pourquoi l'IP de Babacar ?]
+OSCommerce est connecté directement à la base de données de M2 (Babacar). Grâce à la réplication Master-Master, toutes les données sont automatiquement synchronisées sur M1 et M3. En cas de panne de M2, il suffit de changer l'IP vers \texttt{10.63.180.222} (Aicha) sans perdre aucune donnée.
+\end{infobox}
+
+%% ============================================================
+%%  CHAPITRE 5 — ADMINISTRATION ET PREUVES DE FONCTIONNEMENT
+%% ============================================================
+\chapter{Administration et Preuves de Fonctionnement}
+
+\section{Tableau de Bord OSCommerce}
+
+Une fois l'installation terminée, le tableau de bord d'administration est accessible à \texttt{http://10.63.180.220/admin}. Il offre une vue complète sur les ventes, les commandes et les clients.
+
+\imagebox{interfaceadmin.png}{Tableau de bord d'administration OSCommerce — Vue d'ensemble avec le résumé des ventes, gestion des commandes, produits, et clients. L'interface confirme le succès complet de l'installation}
+
+\section{Catalogue Produits et Commandes}
+
+La boutique OSCommerce est pleinement fonctionnelle avec plusieurs canaux de vente : Furniture, Watch, Print Shop, et B2B Supermarket.
+
+\imagebox{preparation commande de montres.png}{Catalogue de montres — Navigation dans la boutique Watch d'OSCommerce, démonstration que la couche métier e-commerce est opérationnelle}
+
+\imagebox{ajouter la montre au panier.png}{Ajout au panier — Fonctionnalité d'achat active : un client peut sélectionner un produit et l'ajouter à son panier, prouvant que toute la chaîne applicative fonctionne}
+
+\section{Vérification de la Réplication des Données — Preuve Finale}
+
+Cette section constitue la \textbf{preuve la plus importante du projet} : les données créées via OSCommerce sur M1 sont physiquement présentes chez M2 (Babacar) et M3 (Aicha), grâce à la réplication Master-Master.
+
+\imagebox{affichage Customers dans M3.jpeg}{Liste des clients dans la base de données M3 (Aicha) — Les enregistrements clients créés via OSCommerce sur M1 sont visibles dans MySQL d'Aicha, prouvant la réplication bidirectionnelle}
+
+\imagebox{affichae base des customers chez M3.jpeg}{Détail de la table \texttt{customers} sur M3 — Confirmation que les données (nom, email, adresse) sont identiques sur les trois machines. La réplication Master-Master fonctionne parfaitement}
+
+\begin{successbox}[Bilan de la Réplication]
+Les données créées via l'interface OSCommerce sur M1 sont automatiquement et instantanément répliquées sur M2 (Babacar) et M3 (Aicha). Cela garantit :
+\begin{itemize}
+  \item \textbf{Cohérence} : Les 3 machines ont exactement les mêmes données
+  \item \textbf{Disponibilité} : Si une machine tombe, les deux autres continuent
+  \item \textbf{Intégrité} : Aucune perte de données en cas de panne
+\end{itemize}
+\end{successbox}
+
+%% ============================================================
+%%  CHAPITRE 6 — PROXYSQL
+%% ============================================================
+\chapter{ProxySQL — Load Balancer}
+
+\section{Présentation de ProxySQL}
+
+ProxySQL est un proxy SQL haute performance qui se place entre OSCommerce et les serveurs MySQL. Il permet de router automatiquement les requêtes vers le serveur le plus disponible.
+
+\begin{center}
+\begin{tabular}{|l|l|}
+  \hline
+  \rowcolor{primary!20}
+  \textbf{Fonctionnalité} & \textbf{Description} \\
+  \hline
+  Load Balancing       & Distribution des requêtes entre M1, M2, M3 \\
+  Routage intelligent  & Écritures vers master, lectures vers répliques \\
+  Haute disponibilité  & Basculement automatique en cas de panne \\
+  Monitoring           & Surveillance de l'état des serveurs MySQL \\
+  \hline
+\end{tabular}
+\end{center}
+
+\section{Configuration de ProxySQL}
+
+\begin{lstlisting}[style=sql, caption=Configuration ProxySQL — Ajout des serveurs et utilisateurs]
+-- Connexion a ProxySQL
+-- mysql -u admin -padmin -h 127.0.0.1 -P 6032
+
+-- Ajout des serveurs MySQL
+INSERT INTO mysql_servers(hostgroup_id, hostname, port)
+  VALUES (1, '10.63.180.220', 3306);
+INSERT INTO mysql_servers(hostgroup_id, hostname, port)
+  VALUES (1, '10.63.180.43', 3306);
+INSERT INTO mysql_servers(hostgroup_id, hostname, port)
+  VALUES (1, '10.63.180.222', 3306);
+
+-- Utilisateur OSCommerce
+INSERT INTO mysql_users(username, password, default_hostgroup)
+  VALUES ('oscommerce', 'passer123', 1);
+
+-- Application
+LOAD MYSQL SERVERS TO RUNTIME;
+SAVE MYSQL SERVERS TO DISK;
+LOAD MYSQL USERS TO RUNTIME;
+SAVE MYSQL USERS TO DISK;
+\end{lstlisting}
+
+%% ============================================================
+%%  CHAPITRE 7 — DIFFICULTÉS ET SOLUTIONS
+%% ============================================================
+\chapter{Difficultés Rencontrées et Solutions}
+
+\section{Problème de bind-address MySQL}
+\textbf{Problème} : MySQL configuré avec \texttt{bind-address = 10.63.180.220} refusait les connexions locales depuis OSCommerce via \texttt{localhost} ou \texttt{127.0.0.1}.\\
+\textbf{Solution} : Remplacer par \texttt{bind-address = 0.0.0.0} pour écouter sur toutes les interfaces simultanément.
+
+\section{Incompatibilité Plugin d'Authentification}
+\textbf{Problème} : MySQL 8.0 utilise \texttt{caching\_sha2\_password} par défaut, incompatible avec certaines versions d'OSCommerce et entre MySQL 8.0 et 8.4.\\
+\textbf{Solution} : Utiliser \texttt{IDENTIFIED WITH mysql\_native\_password} et ajouter \texttt{GET\_SOURCE\_PUBLIC\_KEY=1} dans la commande de réplication.
+
+\section{Server-ID en Conflit}
+\textbf{Problème} : Deux machines avaient le même \texttt{server-id}, causant l'erreur : \textit{"Fatal error: The replica I/O thread stops because source and replica have equal MySQL server ids"}.\\
+\textbf{Solution} : Assigner des \texttt{server-id} uniques : M1=1, M2=2, M3=3.
+
+\section{Instances MySQL en Conflit}
+\textbf{Problème} : Deux instances MySQL tournant simultanément causaient l'erreur \textit{"Unable to lock ./ibdata1 error: 11"}.\\
+\textbf{Solution} : Tuer tous les processus MySQL avec \texttt{sudo pkill -9 mysqld} et redémarrer proprement avec \texttt{sudo systemctl start mysql}.
+
+\section{Base de Données Non Vide}
+\textbf{Problème} : OSCommerce refusait d'installer sa base de données car elle contenait déjà des tables.\\
+\textbf{Solution} : Cocher l'option \textit{"Delete data and continue installation"} dans l'installateur.
+
+%% ============================================================
+%%  CHAPITRE 8 — CONCLUSION
+%% ============================================================
+\chapter{Conclusion}
+
+\section{Bilan du Projet}
+
+Ce projet nous a permis de mettre en place une architecture distribuée complète et fonctionnelle sous la supervision de \textbf{Dr Ahmath Mbacké}. Nous avons réussi à :
+
+\begin{itemize}
+  \item \textbf{Déployer OSCommerce v4} sur un serveur Apache + PHP (M1)
+  \item \textbf{Configurer MySQL} sur trois machines avec des \texttt{server-id} uniques
+  \item \textbf{Mettre en place la réplication Master-Master} entre M1, M2 et M3
+  \item \textbf{Connecter OSCommerce} à la base de données de M2 (Babacar)
+  \item \textbf{Valider la synchronisation} des 384 tables et des données clients entre les trois machines
+\end{itemize}
+
+\section{Résultats des Tests}
+
+\begin{center}
+\begin{tabular}{|l|l|l|}
+  \hline
+  \rowcolor{primary!20}
+  \textbf{Test} & \textbf{Résultat} & \textbf{Statut} \\
+  \hline
+  Connectivité ZeroTier M1 $\leftrightarrow$ M2 & Ping OK           & \textcolor{success}{\textbf{✓}} \\
+  Connectivité ZeroTier M1 $\leftrightarrow$ M3 & Ping OK           & \textcolor{success}{\textbf{✓}} \\
+  MySQL accessible M1, M2, M3                    & Port 3306 ouvert  & \textcolor{success}{\textbf{✓}} \\
+  Réplication M1 $\rightarrow$ M2                & IO\_Running=Yes   & \textcolor{success}{\textbf{✓}} \\
+  Réplication M1 $\rightarrow$ M3                & IO\_Running=Yes   & \textcolor{success}{\textbf{✓}} \\
+  Réplication M2 $\rightarrow$ M1                & IO\_Running=Yes   & \textcolor{success}{\textbf{✓}} \\
+  Réplication M3 $\rightarrow$ M1                & IO\_Running=Yes   & \textcolor{success}{\textbf{✓}} \\
+  OSCommerce accessible                          & Page splash OK    & \textcolor{success}{\textbf{✓}} \\
+  Admin OSCommerce                               & Dashboard OK      & \textcolor{success}{\textbf{✓}} \\
+  384 tables créées et répliquées                & SHOW TABLES OK    & \textcolor{success}{\textbf{✓}} \\
+  Données clients répliquées sur M3              & SELECT OK         & \textcolor{success}{\textbf{✓}} \\
+  \hline
+\end{tabular}
+\end{center}
+
+\section{Compétences Acquises}
+\begin{itemize}
+  \item Administration de systèmes Linux (Ubuntu/Debian, Fedora)
+  \item Configuration avancée de MySQL 8.0 et 8.4
+  \item Mise en place de la réplication MySQL Master-Master
+  \item Déploiement d'applications web (Apache, PHP, OSCommerce)
+  \item Gestion de réseaux virtuels privés (ZeroTier)
+  \item Résolution de problèmes en environnement distribué hétérogène
+\end{itemize}
+
+\section{Perspectives d'Amélioration}
+\begin{itemize}
+  \item \textbf{ProxySQL} : Finaliser la configuration du load balancer pour le routage automatique
+  \item \textbf{Monitoring} : Mettre en place Nagios ou Zabbix pour la surveillance
+  \item \textbf{SSL/TLS} : Sécuriser les connexions entre les machines
+  \item \textbf{Failover automatique} : Basculement automatique en cas de panne
+  \item \textbf{Backup} : Sauvegardes automatiques et planifiées
+\end{itemize}
+
+\vspace{1cm}
+\begin{successbox}[Résultat Final]
+L'architecture distribuée OSCommerce v4 + MySQL Master-Master sur ZeroTier est \textbf{pleinement opérationnelle}. Les données sont synchronisées en temps réel entre les trois machines, garantissant la haute disponibilité et la résilience de l'application e-commerce SoweeCorp.
+\end{successbox}
+
+%% ============================================================
+%%  ANNEXES
+%% ============================================================
+\appendix
+\chapter{Annexes}
+
+\section{Commandes de Diagnostic}
+
+\begin{lstlisting}[style=bash, caption=Commandes utiles de diagnostic]
+# Verifier les processus MySQL
+ps aux | grep mysql
+
+# Verifier les ports en ecoute
+sudo netstat -tlnp | grep mysql
+
+# Logs MySQL
+sudo tail -n 50 /var/log/mysql/error.log
+
+# Logs Apache
+sudo tail -n 50 /var/log/apache2/oscommerce_error.log
+
+# Statut des services
+sudo systemctl status mysql
+sudo systemctl status apache2
+
+# Statut de la replication
+sudo mysql -u root -e "SHOW REPLICA STATUS\G"
+sudo mysql -u root -e "SHOW MASTER STATUS"
+sudo mysql -u root -e "SHOW REPLICA STATUS FOR CHANNEL 'aicha'\G"
+\end{lstlisting}
+
+\section{Tableau Récapitulatif des Accès}
+
+\begin{center}
+\begin{tabular}{|l|l|}
+  \hline
+  \rowcolor{primary!20}
+  \textbf{Service} & \textbf{URL / Adresse} \\
+  \hline
+  OSCommerce Boutique  & \texttt{http://10.63.180.220} \\
+  OSCommerce Admin     & \texttt{http://10.63.180.220/admin} \\
+  MySQL M1             & \texttt{10.63.180.220:3306} \\
+  MySQL M2             & \texttt{10.63.180.43:3306} \\
+  MySQL M3             & \texttt{10.63.180.222:3306} \\
+  ProxySQL Admin       & \texttt{10.63.180.220:6032} \\
+  ProxySQL MySQL       & \texttt{10.63.180.220:6033} \\
+  \hline
+\end{tabular}
+\end{center}
+
+\section{Utilisateurs MySQL}
+
+\begin{center}
+\begin{tabular}{|l|l|l|}
+  \hline
+  \rowcolor{primary!20}
+  \textbf{Utilisateur} & \textbf{Mot de passe} & \textbf{Rôle} \\
+  \hline
+  \texttt{oscommerce} & \texttt{passer123} & Application OSCommerce \\
+  \texttt{replicator} & \texttt{passer123} & Réplication Master-Master \\
+  \hline
+\end{tabular}
+\end{center}
+
+\end{document}
